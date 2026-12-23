@@ -1,0 +1,32 @@
+[Unit]
+Description=OpenViking LDAP sign-in
+After=network-online.target
+
+[Service]
+User=ovportal
+Group=www-data
+WorkingDirectory=/opt/openviking-ldap
+StateDirectory=openviking-ldap
+StateDirectoryMode=0700
+RuntimeDirectory=openviking-ldap
+RuntimeDirectoryMode=0750
+UMask=0077
+Environment=OV_ACCOUNT=demo
+Environment=LDAP_URI=ldap://ad.example.org
+Environment=LDAP_CA=/etc/openviking-ldap/ca.pem
+Environment=LDAP_BIND_DN=CN=lookup,DC=example,DC=org
+Environment=LDAP_BASE_DN=OU=People,DC=example,DC=org
+LoadCredential=manager:/etc/openviking-ldap/credentials/manager
+LoadCredential=encryption:/etc/openviking-ldap/credentials/encryption
+LoadCredential=bind:/etc/openviking-ldap/credentials/bind
+ExecStart=/opt/openviking-ldap/.venv/bin/python -B portal.py
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · OpenViking Studio</title>
+<link rel="icon" href="/studio/favicon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222226;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1024px,91%);margin:auto;padding:6vh 0}
+header,section,nav,.row,li{display:flex;align-items:center;gap:12px}
+header{font-size:16px;font-weight:600}
+header a{margin-left:auto;font-size:14px;font-weight:400}
+header img{border-radius:10px}
+section{justify-content:space-between;align-items:flex-start;margin-top:6vh;gap:44px}
+article{padding-top:22px}
+h1{font-size:34px;line-height:1.3;letter-spacing:-1px;margin:0 0 16px}
+p{margin:0;color:#6b6b74}
+ul{list-style:none;padding:0;margin:70px 0 0}
+li{margin:0 0 25px;position:relative;align-items:flex-start}
+li:first-child:after{content:"";position:absolute;left:12px;top:31px;width:1px;height:31px;background:#ddd}
+li span{background:#242426;color:white;text-align:center;border-radius:50%;font:13px/24px system-ui;width:24px}
+li+li span{background:#fff;color:#222;border:1px solid #ddd}
+li p{font-size:13px;margin-top:3px}
+form,dialog{border:1px solid #dedee2;border-radius:20px;box-shadow:0 2px 5px #00000008;background:white;color:inherit;padding:30px;width:min(100%,476px)}
+h2{font-size:19px;line-height:1.4;margin:0 0 8px}
+nav{padding:4px;gap:4px;background:#f4f4f5;border-radius:11px;margin:24px 0}
+input,button{font:inherit;border-radius:9px;color:inherit;height:44px}
+button{padding:0 14px;border:1px solid #ddd;background:#fff;font-weight:500;cursor:pointer;white-space:nowrap}
+button:hover{background:#f7f7f9}
+nav button{flex:1;height:36px;border:none;background:transparent;color:#666}
+button[aria-pressed=true]{color:#161619;background:#fff;box-shadow:0 1px 4px #0001}
+label{display:block;font-weight:500;margin:17px 0 7px}
+input{min-width:0;width:100%;padding:0 13px;border:1px solid #dedee2}
+input[readonly]{background:#fafafa}
+:focus-visible{outline:2px solid #605bf2;outline-offset:2px}
+.primary{margin:24px 0 0;color:white;background:#242427;border:none;width:100%}
+.primary:hover{background:#39393d}
+#view{margin-top:10px;width:100%}button:disabled{opacity:.6;cursor:wait}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+#msg{color:#ac3030}#msg:not(:empty),#hint{margin-top:14px}
+#note{font-size:13px;margin:17px 0 0}
+dialog{width:min(470px,94%)}dialog::backdrop{background:#16161b66}
+#key{font-family:monospace}
+@media(max-width:800px){section{display:block;margin-top:30px}main{max-width:480px;padding:24px 0}article{padding:0 0 24px}ul{display:none}h1{font-size:26px;margin-bottom:8px}form,dialog{padding:22px}header{font-size:14px;gap:8px}header a{font-size:13px}}
+</style>
+<main>
+<header><img src="/studio/favicon.svg" width="40" height="40" alt="">OpenViking Studio<a href="/studio/">手动连接 ↗</a></header>
+<section><article><h1>登录 OpenViking</h1>
+<p>验证身份后，自动进入工作台或管理端。</p>
+<ul><li><span>1</span><div>选择登录方式<p>普通用户可用域账号，管理员请使用 API Key。</p></div></li>
+<li><span>2</span><div>进入 Studio<p>普通用户进入工作台，管理员进入管理端。</p></div></li></ul>
+</article>
+<form id="login" method="post" autocomplete="off">
+<h2>连接服务</h2><p>demo　·　viking.example.org</p>
+<nav><button type="button" id="ad" aria-pressed="true">域账号登录</button><button type="button" id="api" aria-pressed="false">API Key 登录</button></nav>
+<div id="domain"><label for="user">域账号</label>
+<input id="user" required maxlength="64" autocapitalize="none" spellcheck="false" placeholder="输入用户名，无需域名前缀">
+<label for="password">域密码</label><input id="password" required type="password" autocomplete="off" placeholder="输入公司域密码"></div>
+<div id="token" hidden><label for="credential">API Key</label><input id="credential" disabled required type="password" autocomplete="off" placeholder="输入个人或管理员 API Key"></div>
+<p id="note">域账号进入个人工作台。Studio 会在此浏览器保存连接。</p>
+<p role="alert" id="msg"></p>
+<button class="primary" id="submit" disabled>登录并进入 Studio</button>
+<button id="view" disabled>查看个人 API Key</button>
+<noscript>请启用 JavaScript 后登录。</noscript>
+</form></section></main>
+<dialog id="change" aria-labelledby="changeTitle"><h2 id="changeTitle">切换 Studio 身份</h2><p id="target"></p>
+<p>仅在本人的设备上保存连接。共享电脑请用无痕窗口。</p>
+<div class="row"><button id="cancelSwitch" style="margin-top:24px">取消</button><button class="primary" id="switch">添加并切换</button></div></dialog>
+<dialog id="modal" aria-labelledby="title">
+<h2 id="title">个人 API Key</h2>
+<p id="identity"></p>
+<label for="server">服务地址</label>
+<div class="row"><input id="server" readonly><button id="copyUrl">复制地址</button></div>
+<label for="key">API Key</label>
+<div class="row"><input id="key" type="password" readonly autocomplete="off"><button id="show">显示</button><button id="copy">复制</button></div>
+<p id="hint" role="status">请妥善保管密钥。弹窗将在 60 秒后关闭。</p>
+<div class="row"><button class="primary" id="enter">进入工作台</button><button id="close" style="margin-top:24px">关闭并清空</button></div>
+</dialog>
+<script src="/login/app.js"></script>
+</html>
