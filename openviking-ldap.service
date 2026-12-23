@@ -1,29 +1,28 @@
 [Unit]
-Description=OpenViking LDAP sign-in
-After=network-online.target
+Description=OpenViking LDAP sign-in and enrollment
+After=network-online.target openviking.service
 
 [Service]
 User=ovportal
-Group=www-data
+Group=nginx
 WorkingDirectory=/opt/openviking-ldap
 StateDirectory=openviking-ldap
 StateDirectoryMode=0700
 RuntimeDirectory=openviking-ldap
 RuntimeDirectoryMode=0750
 UMask=0077
-Environment=OV_ACCOUNT=demo
-Environment=LDAP_URI=ldap://ad.example.org
-Environment=LDAP_CA=/etc/openviking-ldap/ca.pem
-Environment=LDAP_BIND_DN=CN=lookup,DC=example,DC=org
-Environment=LDAP_BASE_DN=OU=People,DC=example,DC=org
+Environment=PYTHONPATH=/opt/openviking-ldap/waitress.whl:/opt/openviking-ldap/vendor
+EnvironmentFile=/etc/openviking-ldap/site.env
 LoadCredential=manager:/etc/openviking-ldap/credentials/manager
 LoadCredential=encryption:/etc/openviking-ldap/credentials/encryption
 LoadCredential=bind:/etc/openviking-ldap/credentials/bind
-ExecStart=/opt/openviking-ldap/.venv/bin/python -B portal.py
+ExecStart=/usr/bin/python3.9 -Bs portal.py
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
 NoNewPrivileges=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
 LimitCORE=0
 Restart=on-failure
 RestartSec=5
